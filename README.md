@@ -1,55 +1,168 @@
-# GIT TEST
+# 📋 Minutes of Meetings App
 
+A full-stack web application to manage meetings, attendance, tasks, and
+meeting minutes. Built using Node.js, Express, and PostgreSQL (Neon DB).
 
-# RULES:
-1. only use terminal
-2. clone the repository
-3. create your own branch, and your own directory having your name on it, and only use these.
-4. document your every command(with reason) in process.md
-5. final result must be pushed to origin
+------------------------------------------------------------------------
 
-## Phase 1
-1. create another branch from your branch
-2. modify/add file process.md differently in both branches
-3. commit
-4. now integrate the second branch into your branch using rebase
-5. resolve conflicts 
-6. show compact visual history of commits
+## 🚀 Features
 
-## Phase 2
-1. create .env
-2. commit it(not supposed to happen)
-3. remove it from the Git tracking
-4. only keep it locally
-5. add it to .gitignore
-6. amend previous commit properly
+### 🔐 Authentication
 
-## Phase 3
-1. squash last 3 commits in 1.
-2. reword a commit that is not the latest
-3. completely remove one commit from history
+-   User signup with team support\
+-   Secure login with hashed passwords (bcrypt)
 
-## Phase 4
-1. push branch
-2. make a new commit locally
-3. others might also be doing their work and change something
-4. update your branch properly
-5. resolve conflicts if needed
-6. no force push allowed
+### 👥 User Management
 
+-   View all users\
+-   Assign users to teams
 
-## Phase 5
-1. Delete a branch
-2. recover it 
+### 📅 Meetings
 
-## Phase 6
-1. create 5 sequential commits modifying a file
-2. add a bug in one commit
-3. identify exact commit using *git bisect* and mark it
-4. fix bug in new commit(do not rewrite history)
+-   Create meetings with title, agenda, date, and time\
+-   View meeting history\
+-   Get individual meeting details
 
-## Phase 7
-1. before pushing the final results, perform:
-    1. check the integrity of the repo
-    2. check the current state
-    3. display a visual commit tree of the entire repository
+### ✅ Attendance
+
+-   Mark attendance (present members)\
+-   View attendance per meeting\
+-   Attendance history with counts
+
+### 📝 Tasks
+
+-   Assign tasks to team members\
+-   Update task status (pending/completed)\
+-   Delete tasks\
+-   View all tasks with meeting context
+
+### 📄 Minutes
+
+-   Save meeting transcripts and summaries\
+-   Update minutes (upsert support)\
+-   Fetch minutes by meeting
+
+### 👤 Profile
+
+-   View user profile with team info
+
+------------------------------------------------------------------------
+
+## 🛠️ Tech Stack
+
+-   **Backend:** Node.js, Express.js\
+-   **Database:** PostgreSQL (Neon)\
+-   **Authentication:** bcrypt\
+-   **Environment Config:** dotenv\
+-   **Frontend:** HTML (served via Express)\
+-   **Other:** CORS, REST APIs
+
+------------------------------------------------------------------------
+
+## 📁 Project Structure
+
+    ├── public/
+    │   ├── clublogin.html
+    │   ├── dashboard.html
+    ├── server.js
+    ├── dbstructure.sql
+    ├── package.json
+    ├── .gitignore
+    └── README.md
+
+------------------------------------------------------------------------
+
+## ⚙️ Setup Instructions
+
+### 1. Clone the repository
+
+``` bash
+git clone https://github.com/your-username/minutes-of-meetings-app.git
+cd minutes-of-meetings-app
+```
+
+### 2. Install dependencies
+
+``` bash
+npm install
+```
+
+### 3. Create `.env` file
+
+``` env
+DATABASE_URL=your_neon_database_connection_string
+PORT=3000
+```
+
+### 4. Setup Database
+
+-   Use `dbstructure.sql` to create tables in PostgreSQL\
+-   Required tables:
+    -   users\
+    -   teams\
+    -   meetings\
+    -   attendees\
+    -   tasks\
+    -   minutes
+
+### 5. Run the server
+
+``` bash
+node server.js
+```
+
+### 6. Open in browser
+
+http://localhost:3000
+
+------------------------------------------------------------------------
+
+## 📡 API Endpoints
+
+### Auth
+
+-   POST /api/signup\
+-   POST /api/login
+
+### Users
+
+-   GET /api/users
+
+### Meetings
+
+-   POST /api/meetings\
+-   GET /api/meetings\
+-   GET /api/meetings/:id
+
+### Attendance
+
+-   POST /api/attendance\
+-   GET /api/attendance/:meeting_id\
+-   GET /api/attendance-history
+
+### Tasks
+
+-   POST /api/tasks\
+-   GET /api/tasks\
+-   PATCH /api/tasks/:id\
+-   DELETE /api/tasks/:id
+
+### Minutes
+
+-   POST /api/minutes\
+-   GET /api/minutes/:meeting_id
+
+### Profile
+
+-   GET /api/profile/:userId
+
+------------------------------------------------------------------------
+
+## ⚠️ Notes
+
+-   Ensure PostgreSQL connection is active (Neon DB recommended)\
+-   SSL is enabled for secure DB connection\
+-   Passwords are securely hashed using bcrypt
+
+------------------------------------------------------------------------
+
