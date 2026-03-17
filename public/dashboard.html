@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Club Dashboard</title>
+    <!-- Add Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0a23;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: rgba(138, 43, 226, 0.15);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px 20px;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header h2 {
+            color: #8a2be2;
+            font-size: 24px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px #8a2be2;
+        }
+
+        .sidebar-header p {
+            color: #ccc;
+            font-size: 14px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 10px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(138, 43, 226, 0.3);
+            border-color: #8a2be2;
+            transform: translateX(5px);
+        }
+
+        .nav-link i {
+            margin-right: 15px;
+            font-size: 20px;
+            width: 25px;
+            color: #8a2be2;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 30px;
+        }
+
+        .top-bar {
+            background: rgba(138, 43, 226, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .page-title {
+            font-size: 24px;
+            color: #8a2be2;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .username-display {
+            color: #fff;
+        }
+
+        .logout-btn {
+            padding: 8px 20px;
+            background: rgba(255, 68, 68, 0.2);
+            border: 1px solid #ff4444;
+            color: #ff4444;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #ff4444;
+            color: white;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: rgba(138, 43, 226, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px;
+            color: white;
+            display: none;
+        }
+
+        .content-card.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-header h2 {
+            color: #8a2be2;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .card-header p {
+            color: #ccc;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #8a2be2;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #8a2be2;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.5);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .submit-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #8a2be2, #9932cc);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.5);
+        }
+
+        .secondary-btn {
+            padding: 10px 20px;
+            background: rgba(138, 43, 226, 0.2);
+            border: 1px solid #8a2be2;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-left: 10px;
+        }
+
+        .secondary-btn:hover {
+            background: rgba(138, 43, 226, 0.4);
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(138, 43, 226, 0.3);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ccc;
+        }
+
+        tr:hover {
+            background: rgba(138, 43, 226, 0.1);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .status-completed {
+            background: rgba(40, 167, 69, 0.2);
+            color: #28a745;
+            border: 1px solid #28a745;
+        }
+
+        .status-progress {
+            background: rgba(0, 123, 255, 0.2);
+            color: #007bff;
+            border: 1px solid #007bff;
+        }
+
+        /* Profile Styles */
+        .profile-section {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        .profile-card {
+            background: rgba(138, 43, 226, 0.15);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #8a2be2, #9932cc);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+        }
+
+        .profile-name {
+            font-size: 24px;
+            color: #8a2be2;
+            margin-bottom: 5px;
+        }
+
+        .profile-role {
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .profile-detail {
+            text-align: left;
+            margin-top: 20px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .detail-label {
+            color: #8a2be2;
+            font-weight: bold;
+        }
+
+        .detail-value {
+            color: #fff;
+        }
+
+        /* Task Grid */
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .task-card {
+            background: rgba(138, 43, 226, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid #8a2be2;
+        }
+
+        .task-title {
+            font-size: 18px;
+            color: #8a2be2;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0;
+            font-size: 14px;
+            color: #ccc;
+        }
+
+        .task-meta i {
+            margin-right: 5px;
+            color: #8a2be2;
+        }
+
+        .task-assignee {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            color: #ccc;
+        }
+
+        .task-assignee i {
+            color: #8a2be2;
+            width: 20px;
+        }
+
+        /* Member Management - New section for adding members */
+        .member-management {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(138, 43, 226, 0.1);
+            border-radius: 10px;
+        }
+
+        .member-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .member-tag {
+            background: rgba(138, 43, 226, 0.3);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .member-tag i {
+            color: #8a2be2;
+            cursor: pointer;
+        }
+
+        .member-tag i:hover {
+            color: #ff4444;
+        }
+
+        .add-member-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .add-member-form input {
+            flex: 1;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(138, 43, 226, 0.3);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .add-member-form input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Notes Section */
+        .notes-section {
+            margin-top: 30px;
+        }
+
+        .notes-section h3 {
+            color: #8a2be2;
+            margin: 30px 0 20px;
+            font-size: 22px;
+        }
+
+        .note-card {
+            background: rgba(138, 43, 226, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 3px solid #8a2be2;
+        }
+
+        .note-date {
+            color: #8a2be2;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .note-title {
+            font-size: 18px;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .note-content {
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        /* Welcome Card */
+        .welcome-card {
+            background: rgba(138, 43, 226, 0.15);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .welcome-card h1 {
+            color: #8a2be2;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .welcome-card p {
+            color: #ccc;
+            font-size: 16px;
+        }
+
+        /* ===== ATTENDANCE PAGE SPECIFIC STYLES ===== */
+        .attendance-session {
+            background: rgba(138, 43, 226, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .session-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .session-info {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .session-info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            background: rgba(138, 43, 226, 0.2);
+            padding: 8px 15px;
+            border-radius: 8px;
+        }
+
+        .session-info-item i {
+            color: #8a2be2;
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .attendance-table th {
+            background: rgba(138, 43, 226, 0.4);
+            padding: 15px;
+            text-align: left;
+        }
+
+        .attendance-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .attendance-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #8a2be2;
+        }
+
+        .attendance-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: flex-end;
+            margin: 20px 0;
+            color: white;
+        }
+
+        .stat-box {
+            background: rgba(138, 43, 226, 0.2);
+            padding: 12px 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box span {
+            display: block;
+            font-size: 24px;
+            color: #8a2be2;
+            font-weight: bold;
+        }
+
+        .attendance-history {
+            margin-top: 40px;
+        }
+
+        .history-card {
+            background: rgba(138, 43, 226, 0.08);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-card .date {
+            color: #8a2be2;
+            font-weight: bold;
+        }
+
+        .history-card .counts {
+            color: #ccc;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .container {
+                flex-direction: column;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+            
+            .profile-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="container">
+        <!-- Sidebar Navigation (added Attendance link) -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h2>AI Club</h2>
+                <p>Dashboard</p>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <div class="nav-link active" onclick="showPage('form')">
+                        <i class="fas fa-file-alt"></i> Form
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div class="nav-link" onclick="showPage('history')">
+                        <i class="fas fa-history"></i> History
+                    </div>
+                </li>
+                <!-- NEW: Attendance page link -->
+                <li class="nav-item">
+                    <div class="nav-link" onclick="showPage('attendance')">
+                        <i class="fas fa-clipboard-list"></i> Attendance
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div class="nav-link" onclick="showPage('profile')">
+                        <i class="fas fa-user-circle"></i> Profile
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <div class="nav-link" onclick="showPage('task')">
+                        <i class="fas fa-tasks"></i> Task Screen
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <div class="top-bar">
+                <h1 class="page-title" id="currentPageTitle">Form</h1>
+                <div class="user-info">
+                    <span class="username-display" id="displayUsername">Loading...</span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Welcome Section -->
+            <div class="welcome-card" id="welcomeSection">
+                <h1 id="welcomeMessage">Welcome to AI Club Dashboard!</h1>
+                <p>Manage your projects, tasks, and team collaboration</p>
+            </div>
+
+            <!-- Form Page -->
+            <div id="formPage" class="content-card active">
+                <div class="card-header">
+                    <h2><i class="fas fa-file-alt" style="margin-right: 10px;"></i> Submit New Form</h2>
+                    <p>Fill in the details below to submit a new form</p>
+                </div>
+                
+                <form id="dataForm" onsubmit="submitForm(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label><i class="fas fa-user"></i> Full Name</label>
+                            <input type="text" id="fullName" placeholder="Enter your full name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" id="email" placeholder="Enter your email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-project-diagram"></i> Project Name</label>
+                            <input type="text" id="projectName" placeholder="Enter project name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-users"></i> Team</label>
+                            <input type="text" id="team" placeholder="Enter your team" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-align-left"></i> Description</label>
+                            <textarea id="description" placeholder="Describe your project" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-alt"></i> Start Date</label>
+                            <input type="date" id="startDate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-check"></i> End Date</label>
+                            <input type="date" id="endDate" required>
+                        </div>
+                        
+                        <div class="form-group full-width">
+                            <label><i class="fas fa-sticky-note"></i> Additional Notes / Agenda</label>
+                            <textarea id="notes" placeholder="Add any notes or agenda items"></textarea>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-paper-plane" style="margin-right: 10px;"></i> Submit Form
+                    </button>
+                </form>
+            </div>
+
+            <!-- History Page -->
+            <div id="historyPage" class="content-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-history" style="margin-right: 10px;"></i> History & Agenda</h2>
+                    <p>Past submissions and meeting notes</p>
+                </div>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-calendar"></i> Date</th>
+                                <th><i class="fas fa-project-diagram"></i> Project</th>
+                                <th><i class="fas fa-users"></i> Team</th>
+                                <th><i class="fas fa-tag"></i> Status</th>
+                                <th><i class="fas fa-sticky-note"></i> Agenda</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Dynamic content will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="notes-section">
+                    <h3><i class="fas fa-book-open"></i> Meeting Notes & Agenda</h3>
+                    <div id="agendaNotes">
+                        <!-- Dynamic agenda notes will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- NEW: ATTENDANCE PAGE -->
+            <div id="attendancePage" class="content-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-clipboard-list" style="margin-right: 10px;"></i> Meeting Attendance</h2>
+                    <p>Take attendance for club meetings </p>
+                </div>
+
+                <!-- Current Session Card -->
+                <div class="attendance-session">
+                    <div class="session-header">
+                        <h3 style="color:#8a2be2;"><i class="fas fa-calendar-day"></i> Today's Meeting</h3>
+                        <div class="session-info">
+                            <div class="session-info-item">
+                                <i class="fas fa-clock"></i>
+                                <span id="currentDateTime"></span>
+                            </div>
+                            <div class="session-info-item">
+                                <i class="fas fa-users"></i>
+                                <span id="totalMembersCount">0</span> members
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Form -->
+                    <form id="attendanceForm" onsubmit="markAttendance(event)">
+                        <table class="attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Role</th>
+                                    <th>Status (Present/Absent)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceMembersList">
+                                <!-- Filled dynamically from teamMembers -->
+                            </tbody>
+                        </table>
+
+                        <!-- Live Stats -->
+                        <div class="attendance-stats">
+                            <div class="stat-box">
+                                <span id="presentCount">0</span>
+                                Present
+                            </div>
+                            <div class="stat-box">
+                                <span id="absentCount">0</span>
+                                Absent
+                            </div>
+                        </div>
+
+                        <button type="submit" class="submit-btn" style="width: auto; padding: 12px 40px;">
+                            <i class="fas fa-save"></i> Save Attendance
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Attendance History -->
+                <div class="attendance-history">
+                    <h3 style="color:#8a2be2; margin-bottom:20px;">
+                        <i class="fas fa-history"></i> Previous Attendance Records
+                    </h3>
+                    <div id="attendanceHistoryList">
+                        <!-- Dynamic history from localStorage -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Page - UPDATED to show data from signup -->
+            <div id="profilePage" class="content-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-user-circle" style="margin-right: 10px;"></i> Profile Details</h2>
+                    <p>Your account information from signup</p>
+                </div>
+                
+                <div class="profile-section">
+                    <div class="profile-card">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-astronaut"></i>
+                        </div>
+                        <h3 class="profile-name" id="profileName">Loading...</h3>
+                        <p class="profile-role" id="profileRole">Loading...</p>
+                    </div>
+                    
+                    <div class="profile-detail">
+                        <h3 style="color: #8a2be2; margin-bottom: 20px;">
+                            <i class="fas fa-info-circle"></i> Account Information
+                        </h3>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label"><i class="fas fa-user"></i> Username:</span>
+                            <span class="detail-value" id="profileUsername">-</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label"><i class="fas fa-envelope"></i> Email:</span>
+                            <span class="detail-value" id="profileEmail">-</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label"><i class="fas fa-users"></i> Team:</span>
+                            <span class="detail-value" id="profileTeam">-</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label"><i class="fas fa-briefcase"></i> Role:</span>
+                            <span class="detail-value" id="profileUserRole">-</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label"><i class="fas fa-calendar-plus"></i> Member Since:</span>
+                            <span class="detail-value" id="profileJoined">-</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label"><i class="fas fa-clock"></i> Last Login:</span>
+                            <span class="detail-value" id="profileLastLogin">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Task Screen Page - UPDATED with member management -->
+            <div id="taskPage" class="content-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-tasks" style="margin-right: 10px;"></i> Task Management</h2>
+                    <p>View, manage, and assign tasks to team members</p>
+                </div>
+                
+                <!-- Member Management Section -->
+                <div class="member-management">
+                    <h3 style="color: #8a2be2; margin-bottom: 15px;">
+                        <i class="fas fa-user-plus"></i> Manage Team Members
+                    </h3>
+                    
+                    <div class="member-list" id="memberList">
+                        <!-- Members will be displayed here -->
+                    </div>
+                    
+                    <div class="add-member-form">
+                        <input type="text" id="newMemberName" placeholder="Enter member name">
+                        <input type="text" id="newMemberRole" placeholder="Enter role (e.g., Developer)">
+                        <button type="button" class="secondary-btn" onclick="addMember()">
+                            <i class="fas fa-plus"></i> Add Member
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Task Grid -->
+                <div class="task-grid" id="taskGrid">
+                    <!-- Dynamic tasks will be inserted here -->
+                </div>
+                
+                <div style="margin-top: 40px;">
+                    <h3 style="color: #8a2be2; margin-bottom: 20px;">
+                        <i class="fas fa-plus-circle"></i> Create New Task
+                    </h3>
+                    <form id="taskForm" onsubmit="createTask(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label><i class="fas fa-heading"></i> Task Title</label>
+                                <input type="text" id="taskTitle" placeholder="Enter task title" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-user-tie"></i> Assign To</label>
+                                <select id="taskAssignee" required>
+                                    <option value="">Select Member</option>
+                                    <!-- Options will be populated dynamically from member list -->
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-flag"></i> Priority</label>
+                                <select id="taskPriority" required>
+                                    <option value="High">High</option>
+                                    <option value="Medium">Medium</option>
+                                    <option value="Low">Low</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label><i class="fas fa-calendar-alt"></i> Due Date</label>
+                                <input type="date" id="taskDueDate" required>
+                            </div>
+                            
+                            <div class="form-group full-width">
+                                <label><i class="fas fa-align-left"></i> Description</label>
+                                <textarea id="taskDescription" placeholder="Enter task description" required></textarea>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-plus-circle" style="margin-right: 10px;"></i> Create Task
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // PARTICLE ANIMATION - EXACTLY THE SAME AS BEFORE
+        // ============================================
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const particles = [];
+        const mouse = { x: 0, y: 0 };
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.color = `hsl(${Math.random() * 60 + 270}, 70%, ${Math.random() * 40 + 50}%)`; // Purple tones
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x + this.size > canvas.width || this.x - this.size < 0) this.speedX = -this.speedX;
+                if (this.y + this.size > canvas.height || this.y - this.size < 0) this.speedY = -this.speedY;
+
+                // Mouse repulsion
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < 100) {
+                    this.x -= dx * 0.02;
+                    this.y -= dy * 0.02;
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Connect nearby particles for mesh effect
+                particles.forEach(other => {
+                    const dist = Math.hypot(this.x - other.x, this.y - other.y);
+                    if (dist < 100) {
+                        ctx.strokeStyle = `rgba(138, 43, 226, ${1 - dist / 100})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(this.x, this.y);
+                        ctx.lineTo(other.x, other.y);
+                        ctx.stroke();
+                    }
+                });
+            }
+        }
+
+        // Create particles
+        for (let i = 0; i < 250; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(10, 10, 35, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Mouse interaction
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        // ============================================
+        // UPDATED FUNCTIONS FOR PROFILE AND TASK MANAGEMENT
+        // ============================================
+
+        // Load signup data from sessionStorage
+        function loadSignupData() {
+            const username = sessionStorage.getItem('username')  || 'AI Club Member';
+            const email    = sessionStorage.getItem('userEmail') || 'Not provided';
+            const role     = sessionStorage.getItem('userRole')  || 'Member';
+            const team     = sessionStorage.getItem('teamName')  || 'Not assigned';
+            return { username, email, role, team };
+        }
+
+        // Member Management
+        let teamMembers = [];
+
+        async function loadMembers() {
+            try {
+                const res = await fetch('/api/users');
+                const users = await res.json();
+                teamMembers = users.map(u => ({ name: u.username, role: u.role || 'Member', id: u.id }));
+            } catch (err) {
+                const savedMembers = localStorage.getItem('teamMembers');
+                if (savedMembers) {
+                    teamMembers = JSON.parse(savedMembers);
+                } else {
+                    const { username, role } = loadSignupData();
+                    teamMembers = [
+                        { name: username, role: role },
+                        { name: 'John Doe', role: 'Developer' },
+                        { name: 'Jane Smith', role: 'Designer' }
+                    ];
+                }
+            }
+            saveMembers();
+            displayMembers();
+            updateAssigneeDropdown();
+            if (document.getElementById('attendancePage').classList.contains('active')) {
+                renderAttendanceMembers();
+            }
+        }
+
+        function saveMembers() {
+            localStorage.setItem('teamMembers', JSON.stringify(teamMembers));
+        }
+
+        function displayMembers() {
+            const memberList = document.getElementById('memberList');
+            memberList.innerHTML = '';
+            
+            teamMembers.forEach((member, index) => {
+                const memberTag = document.createElement('span');
+                memberTag.className = 'member-tag';
+                memberTag.innerHTML = `
+                    <i class="fas fa-user"></i>
+                    ${member.name} (${member.role})
+                    <i class="fas fa-times" onclick="removeMember(${index})" style="cursor: pointer;"></i>
+                `;
+                memberList.appendChild(memberTag);
+            });
+        }
+
+        function addMember() {
+            const nameInput = document.getElementById('newMemberName');
+            const roleInput = document.getElementById('newMemberRole');
+            
+            const name = nameInput.value.trim();
+            const role = roleInput.value.trim() || 'Member';
+            
+            if (name) {
+                teamMembers.push({ name, role });
+                saveMembers();
+                displayMembers();
+                updateAssigneeDropdown();
+                
+                nameInput.value = '';
+                roleInput.value = '';
+            } else {
+                alert('Please enter a member name');
+            }
+        }
+
+        function removeMember(index) {
+            teamMembers.splice(index, 1);
+            saveMembers();
+            displayMembers();
+            updateAssigneeDropdown();
+        }
+
+        function updateAssigneeDropdown() {
+            const assigneeSelect = document.getElementById('taskAssignee');
+            assigneeSelect.innerHTML = '<option value="">Select Member</option>';
+            
+            teamMembers.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member.name;
+                option.textContent = `${member.name} (${member.role})`;
+                assigneeSelect.appendChild(option);
+            });
+        }
+
+        // Page navigation
+        function showPage(pageName) {
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+
+            // Hide all pages
+            document.querySelectorAll('.content-card').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show selected page
+            document.getElementById(pageName + 'Page').classList.add('active');
+            
+            // Update page title
+            const titles = {
+                'form': 'Form',
+                'history': 'History',
+                'attendance': 'Attendance',
+                'profile': 'Profile',
+                'task': 'Task Screen'
+            };
+            document.getElementById('currentPageTitle').textContent = titles[pageName];
+
+            // Hide welcome section when navigating
+            document.getElementById('welcomeSection').style.display = 'none';
+
+            // Load page-specific data
+            if (pageName === 'history') loadHistory();
+            if (pageName === 'profile') loadProfile();
+            if (pageName === 'task') {
+                loadMembers();
+                loadTasks();
+            }
+            if (pageName === 'attendance') {
+                loadMembers(); // ensure members are loaded
+                renderAttendanceMembers();
+                updateAttendanceDateTime();
+                loadAttendanceHistory();
+            }
+        }
+
+        // Check authentication
+        function checkAuth() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            if (!isLoggedIn || isLoggedIn !== 'true') {
+                window.location.href = 'clublogin.html';
+                return false;
+            }
+            return true;
+        }
+
+        // Display user info
+        function displayUserInfo() {
+            const { username } = loadSignupData();
+            document.getElementById('displayUsername').textContent = `Welcome, ${username}`;
+            document.getElementById('welcomeMessage').textContent = `Welcome back, ${username}!`;
+        }
+
+        // Load profile - fetches from DB, falls back to sessionStorage
+        async function loadProfile() {
+            const userId = sessionStorage.getItem('userId');
+            try {
+                const res = await fetch(`/api/profile/${userId}`);
+                if (!res.ok) throw new Error();
+                const u = await res.json();
+                document.getElementById('profileName').textContent     = u.username;
+                document.getElementById('profileRole').textContent     = u.role || 'Member';
+                document.getElementById('profileUsername').textContent = u.username;
+                document.getElementById('profileEmail').textContent    = u.email;
+                document.getElementById('profileTeam').textContent     = u.team_name || '—';
+                document.getElementById('profileUserRole').textContent = u.role || 'Member';
+                document.getElementById('profileJoined').textContent   = u.created_at ? new Date(u.created_at).toLocaleDateString() : '—';
+                document.getElementById('profileLastLogin').textContent = new Date().toLocaleString();
+            } catch {
+                const { username, email, role, team } = loadSignupData();
+                document.getElementById('profileName').textContent     = username;
+                document.getElementById('profileRole').textContent     = role;
+                document.getElementById('profileUsername').textContent = username;
+                document.getElementById('profileEmail').textContent    = email;
+                document.getElementById('profileTeam').textContent     = team;
+                document.getElementById('profileUserRole').textContent = role;
+                document.getElementById('profileJoined').textContent   = new Date().toLocaleDateString();
+                document.getElementById('profileLastLogin').textContent = new Date().toLocaleString();
+            }
+        }
+
+        // Logout function
+        function logout() {
+            sessionStorage.clear();
+            localStorage.clear();
+            alert('You have been logged out successfully!');
+            window.location.href = 'clublogin.html';
+        }
+
+        // Form submission - saves to meetings table in DB
+        async function submitForm(event) {
+            event.preventDefault();
+
+            const body = {
+                title:        document.getElementById('projectName').value,
+                agenda:       document.getElementById('notes').value,
+                created_by:   parseInt(sessionStorage.getItem('userId')),
+                team_id:      parseInt(sessionStorage.getItem('teamId')) || null,
+                meeting_date: document.getElementById('startDate').value,
+                meeting_time: null
+            };
+
+            console.log(body)
+
+            try {
+                const res = await fetch('/api/meetings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (res.ok) {
+                    alert('✅ Form submitted successfully!');
+                    event.target.reset();
+                    const { username, email, team } = loadSignupData();
+                    document.getElementById('fullName').value = username;
+                    document.getElementById('email').value    = email;
+                    document.getElementById('team').value     = team;
+                } else {
+                    const result = await res.json();
+                    alert('❌ ' + result.error);
+                }
+            } catch (err) {
+                alert('❌ Could not connect to server.');
+            }
+        }
+
+        // Load history - reads from meetings table in DB
+        async function loadHistory() {
+            const tableBody = document.getElementById('historyTableBody');
+            const agendaDiv = document.getElementById('agendaNotes');
+            tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center">Loading...</td></tr>';
+
+            try {
+                const res      = await fetch('/api/meetings');
+                const meetings = await res.json();
+
+                tableBody.innerHTML = '';
+                if (!meetings.length) {
+                    tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No history found</td></tr>';
+                } else {
+                    meetings.forEach(m => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${m.meeting_date ? new Date(m.meeting_date).toLocaleDateString() : '—'}</td>
+                            <td>${m.title}</td>
+                            <td>${m.team_name || '—'}</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>${m.agenda || 'No agenda'}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+
+                agendaDiv.innerHTML = '';
+                const withAgenda = meetings.filter(m => m.agenda);
+                if (!withAgenda.length) {
+                    agendaDiv.innerHTML = '<p style="color: #ccc; text-align: center;">No agenda notes found</p>';
+                } else {
+                    withAgenda.forEach(m => {
+                        const noteCard = document.createElement('div');
+                        noteCard.className = 'note-card';
+                        noteCard.innerHTML = `
+                            <div class="note-date"><i class="fas fa-calendar-alt"></i> ${m.meeting_date ? new Date(m.meeting_date).toLocaleDateString() : '—'}</div>
+                            <div class="note-title"><i class="fas fa-bookmark"></i> Meeting: ${m.title}</div>
+                            <div class="note-content">${m.agenda}</div>
+                        `;
+                        agendaDiv.appendChild(noteCard);
+                    });
+                }
+            } catch {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#ff4444">Failed to load history</td></tr>';
+            }
+        }
+
+        // Load tasks - reads from tasks table in DB
+        async function loadTasks() {
+            const taskGrid = document.getElementById('taskGrid');
+            taskGrid.innerHTML = '';
+
+            try {
+                const res   = await fetch('/api/tasks');
+                const tasks = await res.json();
+
+                if (!tasks.length) {
+                    // Show sample tasks if DB is empty
+                    const sampleTasks = [
+                        {
+                            id: 1,
+                            title: 'AI Model Training',
+                            assignee: 'John Doe',
+                            assigner: 'Admin',
+                            priority: 'High',
+                            dueDate: '2024-03-25',
+                            description: 'Train the new NLP model on the updated dataset',
+                            status: 'progress'
+                        },
+                        {
+                            id: 2,
+                            title: 'Data Cleaning',
+                            assignee: 'Jane Smith',
+                            assigner: 'Admin',
+                            priority: 'Medium',
+                            dueDate: '2024-03-20',
+                            description: 'Clean and preprocess the new dataset for training',
+                            status: 'pending'
+                        }
+                    ];
+                    sampleTasks.forEach(task => taskGrid.appendChild(createTaskCard(task)));
+                    return;
+                }
+
+                tasks.forEach(t => {
+                    const task = {
+                        id:          t.id,
+                        title:       t.task_description,
+                        assignee:    t.assigned_to_name || '—',
+                        assigner:    t.assigned_by_name || '—',
+                        priority:    'Medium',
+                        dueDate:     '—',
+                        description: t.task_description,
+                        status:      t.status || 'pending'
+                    };
+                    taskGrid.appendChild(createTaskCard(task));
+                });
+            } catch {
+                // Fallback to localStorage
+                const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+                if (!tasks.length) {
+                    taskGrid.innerHTML = '<p style="color:#ccc">No tasks yet. Create one below.</p>';
+                } else {
+                    tasks.forEach(task => taskGrid.appendChild(createTaskCard(task)));
+                }
+            }
+        }
+
+        function createTaskCard(task) {
+            const card = document.createElement('div');
+            card.className = 'task-card';
+            
+            const statusClass = task.status === 'completed' ? 'completed' : 
+                               task.status === 'progress' ? 'progress' : 'pending';
+            
+            card.innerHTML = `
+                <div class="task-title"><i class="fas fa-tasks"></i> ${task.title}</div>
+                <div class="task-meta">
+                    <span><i class="fas fa-flag"></i> ${task.priority} Priority</span>
+                    <span><i class="fas fa-calendar-alt"></i> Due: ${task.dueDate}</span>
+                </div>
+                <div class="task-assignee">
+                    <i class="fas fa-user-check"></i>
+                    <span><strong>Assigned to:</strong> ${task.assignee}</span>
+                </div>
+                <div class="task-assignee">
+                    <i class="fas fa-user-tie"></i>
+                    <span><strong>Assigned by:</strong> ${task.assigner || 'Admin'}</span>
+                </div>
+                <p style="margin: 15px 0; color: #ccc;"><i class="fas fa-align-left"></i> ${task.description}</p>
+                <div>
+                    <span class="status-badge status-${statusClass}">${task.status}</span>
+                </div>
+            `;
+            return card;
+        }
+
+        // Create task - saves to tasks table in DB
+        async function createTask(event) {
+            event.preventDefault();
+
+            const assigneeMember = teamMembers.find(m => m.name === document.getElementById('taskAssignee').value);
+            const body = {
+                task_description: document.getElementById('taskTitle').value + ': ' + document.getElementById('taskDescription').value,
+                assigned_by:  parseInt(sessionStorage.getItem('userId')),
+                assigned_to:  assigneeMember?.id || null,
+                status:       'pending'
+            };
+
+            try {
+                const res = await fetch('/api/tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                if (res.ok) {
+                    alert('✅ Task created successfully!');
+                    document.getElementById('taskForm').reset();
+                    loadTasks();
+                } else {
+                    const result = await res.json();
+                    alert('❌ ' + result.error);
+                }
+            } catch {
+                alert('❌ Could not connect to server.');
+            }
+        }
+
+        // ========== ATTENDANCE FUNCTIONS ==========
+        function updateAttendanceDateTime() {
+            const now = new Date();
+            document.getElementById('currentDateTime').textContent = now.toLocaleString();
+        }
+
+        function renderAttendanceMembers() {
+            const tbody = document.getElementById('attendanceMembersList');
+            tbody.innerHTML = '';
+            let total = teamMembers.length;
+            document.getElementById('totalMembersCount').textContent = total;
+
+            teamMembers.forEach((member, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${member.name}</td>
+                    <td>${member.role}</td>
+                    <td>
+                        <input type="checkbox" class="attendance-checkbox" data-index="${index}" onchange="updateAttendanceStats()" checked>
+                        <span style="margin-left:10px; color:#8a2be2;">Present</span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            updateAttendanceStats();
+        }
+
+        function updateAttendanceStats() {
+            const checkboxes = document.querySelectorAll('.attendance-checkbox');
+            let present = 0;
+            checkboxes.forEach(cb => { if (cb.checked) present++; });
+            const absent = checkboxes.length - present;
+            document.getElementById('presentCount').textContent = present;
+            document.getElementById('absentCount').textContent = absent;
+        }
+
+        async function markAttendance(event) {
+            event.preventDefault();
+            const checkboxes = document.querySelectorAll('.attendance-checkbox');
+            const presentMembers = [], absentMembers = [], presentIds = [], absentIds = [];
+
+            checkboxes.forEach((cb, idx) => {
+                if (cb.checked) { presentMembers.push(teamMembers[idx].name); presentIds.push(teamMembers[idx].id); }
+                else            { absentMembers.push(teamMembers[idx].name);  absentIds.push(teamMembers[idx].id); }
+            });
+
+            // Save to localStorage (keep existing behaviour)
+            const attendanceRecord = { date: new Date().toLocaleString(), total: teamMembers.length, present: presentMembers.length, absent: absentMembers.length, presentList: presentMembers, absentList: absentMembers };
+            let history = JSON.parse(localStorage.getItem('attendanceHistory') || '[]');
+            history.push(attendanceRecord);
+            localStorage.setItem('attendanceHistory', JSON.stringify(history));
+
+            // Also save to DB if a meeting exists
+            try {
+                const meetings = await (await fetch('/api/meetings')).json();
+                if (meetings.length) {
+                    await fetch('/api/attendance', {
+                        method: 'POST',
+                        headers: {'Content-Type':'application/json'},
+                        body: JSON.stringify({ meeting_id: meetings[0].id, present_user_ids: presentIds, absent_user_ids: absentIds })
+                    });
+                }
+            } catch { /* silently ignore if DB unavailable */ }
+
+            alert(`Attendance saved: ${presentMembers.length} Present, ${absentMembers.length} Absent`);
+            loadAttendanceHistory();
+        }
+
+        function loadAttendanceHistory() {
+            const history = JSON.parse(localStorage.getItem('attendanceHistory') || '[]');
+            const container = document.getElementById('attendanceHistoryList');
+            container.innerHTML = '';
+
+            if (history.length === 0) {
+                container.innerHTML = '<p style="color:#ccc;">No attendance records yet.</p>';
+                return;
+            }
+
+            history.reverse().forEach(rec => {
+                const card = document.createElement('div');
+                card.className = 'history-card';
+                card.innerHTML = `
+                    <div class="date"><i class="fas fa-calendar-alt"></i> ${rec.date}</div>
+                    <div class="counts">
+                        <span style="color:#28a745;">Present: ${rec.present}</span> | 
+                        <span style="color:#ff4444;">Absent: ${rec.absent}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // Initialize dashboard
+        window.addEventListener('load', () => {
+            if (checkAuth()) {
+                displayUserInfo();
+                loadProfile();
+                loadMembers(); // needed for attendance and tasks
+                // Pre-fill form with user data
+                const { username, email, team } = loadSignupData();
+                document.getElementById('fullName').value = username;
+                document.getElementById('email').value = email;
+                document.getElementById('team').value = team;
+            }
+        });
+    </script>
+</body>
+</html>

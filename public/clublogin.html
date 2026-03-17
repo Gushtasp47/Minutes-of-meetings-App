@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Club Sign In / Log In</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0a23;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: rgba(138, 43, 226, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .auth-title {
+            color: #fff;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px #8a2be2;
+        }
+
+        .auth-subtitle {
+            color: #ccc;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .user-box {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+            .user-box input {
+                width: 100%;
+                padding: 15px 0 5px;
+                font-size: 16px;
+                color: #fff;
+                border: none;
+                border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+                background: transparent;
+                outline: none;
+                transition: 0.3s;
+            }
+
+                .user-box input:focus {
+                    border-bottom-color: #8a2be2;
+                    box-shadow: 0 5px 15px rgba(138, 43, 226, 0.3);
+                }
+
+            .user-box label {
+                position: absolute;
+                top: 15px;
+                left: 0;
+                font-size: 16px;
+                color: rgba(255, 255, 255, 0.7);
+                pointer-events: none;
+                transition: 0.3s;
+            }
+
+            .user-box input:focus ~ label,
+            .user-box input:valid ~ label {
+                top: -10px;
+                font-size: 12px;
+                color: #8a2be2;
+            }
+
+        .action-btn {
+            position: relative;
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+            color: #fff;
+            background: linear-gradient(45deg, #8a2be2, #9932cc);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-weight: bold;
+            overflow: hidden;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+            .action-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 30px rgba(138, 43, 226, 0.5);
+            }
+
+            .action-btn:active {
+                transform: translateY(0);
+            }
+
+        .toggle-link {
+            margin-top: 15px;
+            display: block;
+            color: #8a2be2;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        .success-msg {
+            display: none;
+            color: #00ff88;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        /* Hide sign‑up or login form */
+        .auth-form {
+            display: none;
+        }
+
+            .auth-form.sign-up {
+                display: block;
+            }
+
+            .auth-form.log-in {
+                display: none;
+            }
+
+        @media (max-width: 480px) {
+            .auth-box {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="container">
+        <div class="auth-box">
+            <!-- Sign Up Form -->
+            <form id="signupForm" class="auth-form sign-up">
+                <div class="auth-title">welcome AI club</div>
+                <div class="auth-subtitle">Create your account</div>
+
+                <div class="user-box">
+                    <input type="text" name="username" required>
+                    <label>Username</label>
+                </div>
+                <div class="user-box">
+    <input type="email" name="email" required>
+    <label>Email</label>
+</div>
+                <div class="user-box">
+                    <input type="password" name="password" required>
+                    <label>Password</label>
+                </div>
+                <div class="user-box">
+                    <input type="text" name="Role" required>
+                    <label>Role</label>
+                </div>
+                <div class="user-box">
+                    <input type="text" name="Team" required>
+                    <label>Team</label>
+                </div>
+
+                <button type="submit" class="action-btn">Sign Up</button>
+                <span class="toggle-link" id="toLogin">Already have an account? Log In</span>
+                <div class="success-msg" id="signupMsg">Sign‑up successful! You can now log in.</div>
+            </form>
+
+            <!-- Log In Form -->
+            <form id="loginForm" class="auth-form log-in">
+                <div class="auth-title">welcome AI club</div>
+                <div class="auth-subtitle">Sign in to your account</div>
+
+                <div class="user-box">
+                    <input type="text" name="username" required>
+                    <label>Username</label>
+                </div>
+                <div class="user-box">
+                    <input type="password" name="password" required>
+                    <label>Password</label>
+                </div>
+                
+
+                <button type="submit" class="action-btn">Log In</button>
+                <span class="toggle-link" id="toSignup">Don’t have an account? Sign Up</span>
+                <div class="success-msg" id="loginMsg">Login successful! Welcome back.</div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Animated purple mesh/particle background
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        const particles = [];
+        const mouse = { x: 0, y: 0 };
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+                this.color = `hsl(${Math.random() * 60 + 270}, 70%, ${Math.random() * 40 + 50}%)`; // Purple tones
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x + this.size > canvas.width || this.x - this.size < 0) this.speedX = -this.speedX;
+                if (this.y + this.size > canvas.height || this.y - this.size < 0) this.speedY = -this.speedY;
+
+                // Mouse repulsion
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < 100) {
+                    this.x -= dx * 0.02;
+                    this.y -= dy * 0.02;
+                }
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Connect nearby particles for mesh effect
+                particles.forEach(other => {
+                    const dist = Math.hypot(this.x - other.x, this.y - other.y);
+                    if (dist < 100) {
+                        ctx.strokeStyle = `rgba(138, 43, 226, ${1 - dist / 100})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(this.x, this.y);
+                        ctx.lineTo(other.x, other.y);
+                        ctx.stroke();
+                    }
+                });
+            }
+        }
+
+        // Create particles
+        for (let i = 0; i < 250; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(10, 10, 35, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Mouse interaction
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        // Toggle between Sign Up and Log In
+        const signupForm = document.getElementById('signupForm');
+        const loginForm = document.getElementById('loginForm');
+        const toLogin = document.getElementById('toLogin');
+        const toSignup = document.getElementById('toSignup');
+
+        toLogin.addEventListener('click', () => {
+            signupForm.classList.remove('sign-up');
+            signupForm.classList.add('log-in');
+            loginForm.classList.remove('log-in');
+            loginForm.classList.add('sign-up');
+        });
+
+        toSignup.addEventListener('click', () => {
+            loginForm.classList.remove('sign-up');
+            loginForm.classList.add('log-in');
+            signupForm.classList.remove('log-in');
+            signupForm.classList.add('sign-up');
+        });
+
+        // Mock submit behavior
+// SIGN UP - real API call
+signupForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = {
+    username: signupForm.username.value,
+    email: signupForm.email.value,         // add email field to your HTML form
+    password: signupForm.password.value,
+    role: signupForm.Role.value,
+    team_name: signupForm.Team.value
+  };
+
+  try {
+    const res = await fetch('/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+
+    const msg = document.getElementById('signupMsg');
+    msg.style.display = 'block';
+    msg.textContent = res.ok ? '✅ ' + result.message : '❌ ' + result.error;
+    msg.style.color = res.ok ? '#00ff88' : '#ff4444';
+    setTimeout(() => msg.style.display = 'none', 3000);
+  } catch (err) {
+    console.error('Signup failed:', err);
+  }
+});
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+
+  const data = {
+    username: loginForm.username.value,
+    password: loginForm.password.value
+  };
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    const msg = document.getElementById('loginMsg');
+    msg.style.display = 'block';
+
+    if (res.ok) {
+      msg.textContent = '✅ Login successful! Redirecting...';
+      msg.style.color = '#00ff88';
+
+      // SAVE LOGIN SESSION
+      sessionStorage.setItem("isLoggedIn", "true");
+sessionStorage.setItem("userId",   result.user.id);
+sessionStorage.setItem("username", result.user.username);
+sessionStorage.setItem("userEmail", result.user.email    || '');
+sessionStorage.setItem("userRole",  result.user.role     || 'Member');
+sessionStorage.setItem("teamName",  result.user.team_name|| '');
+sessionStorage.setItem("teamId",    result.user.team_id  || '');
+sessionStorage.setItem("createdAt", result.user.created_at || '');
+
+      // REDIRECT TO DASHBOARD
+      setTimeout(() => {
+        window.location.href = "dashboard.html";
+      }, 1500);
+
+    } else {
+      msg.textContent = '❌ ' + result.error;
+      msg.style.color = '#ff4444';
+    }
+
+  } catch (err) {
+    console.error('Login failed:', err);
+  }
+});
+
+// LOG IN - real API call
+
+    </script>
+</body>
+</html>
